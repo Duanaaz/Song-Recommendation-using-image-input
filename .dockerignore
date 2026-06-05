@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.ipynb_checkpoints/
+data/landscape/
+train_log.txt

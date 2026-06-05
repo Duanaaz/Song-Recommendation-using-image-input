@@ -1,73 +1,70 @@
-**Song Recommendation System Based on Image Input**
+# Song Recommendation from Image Input
 
-This project is a Song Recommendation System that suggests songs to users based on the landscape detected from the image input. The system leverages ResNet-50, a pretrained convolutional neural network model, to extract image features and map them to relevant music genres or moods.
+Upload a landscape photo → classify the scene → get personalized song recommendations powered by Spotify audio features and K-Means clustering.
 
-Overview:
+## Quick start (Streamlit app)
 
-The system follows these steps:
+```powershell
+# 1. Install dependencies
+pip install -r requirements-app.txt
 
-1. Image Input: User provides an image as input.
+# 2. Download Spotify dataset (~30 MB)
+python setup.py
 
-2. Feature Extraction: The image is processed through the ResNet-50 model to extract landscape-related features.
+# 3. (Optional) Pre-train image classifier — otherwise trains on first image upload
+python scripts/train_model.py --epochs 3
 
-3. Mapping Features to Music Genres: The extracted features are mapped to appropriate music genres or moods (e.g., calm, upbeat, melancholic).
+# 4. Run the app
+streamlit run app.py
+```
 
-4. Song Recommendation: Using clustering techniques like KNN or cosine similarity, the best-matching songs are fetched via the Spotify API or from a custom dataset.
+Open **http://localhost:8501** in your browser.
 
-Dataset:
+## Project structure
 
-The dataset used for training contains landscape images categorized into different natural terrains such as:
+```
+├── app.py                      # Streamlit web UI
+├── src/
+│   ├── config.py               # Paths and constants
+│   ├── image_classifier.py     # MobileNetV2 landscape classifier
+│   ├── recommender.py          # Song recommendation engine
+│   └── bootstrap.py            # Auto-setup on first run
+├── scripts/
+│   ├── train_model.py          # Train image classifier
+│   └── build_recommender.py    # Pre-build recommendation pipeline
+├── data/
+│   ├── spotify/                # Song CSV datasets (from setup.py)
+│   ├── landscape/              # Training images (from Kaggle)
+│   └── models/                 # Saved model + pipeline
+├── setup.py                    # Download Spotify data
+└── Song_recommender_InceptionV3.ipynb  # Original research notebook
+```
 
-a. Forest
+## Deploy to Streamlit Cloud
 
-b. Desert
+1. Push this repo to GitHub
+2. Go to [share.streamlit.io](https://share.streamlit.io)
+3. Connect the repo, set **Main file path** to `app.py`
+4. Use `requirements-app.txt` as the requirements file
+5. Add secrets (optional): `SPOTIPY_CLIENT_ID`, `SPOTIPY_CLIENT_SECRET`
 
-c. Glacier
+**Note:** For cloud deploy, run `python setup.py` locally and commit `data/spotify/` OR add a deploy hook to download data on startup (the app auto-runs setup if CSVs are missing).
 
-d. Mountain
+## Manual tasks (one-time)
 
-e. Beach
-Link : 
-Technology Stack:
+| Task | Command |
+|------|---------|
+| Download Spotify CSVs | `python setup.py` |
+| Download landscape images | `python setup.py --download-landscape` (needs Kaggle API) |
+| Train classifier | `python scripts/train_model.py --epochs 3` |
+| Pre-build recommender | `python scripts/build_recommender.py` |
 
-1. Python
+## How it works
 
-2. PyTorch
+1. **Image classification** — MobileNetV2 fine-tuned on 5 landscape classes: Coast, Desert, Forest, Glacier, Mountain
+2. **Seed songs** — Each landscape maps to curated seed tracks in the Spotify dataset
+3. **Recommendations** — Cosine similarity over audio features (valence, energy, tempo, etc.) within K-Means clusters
 
-3. ResNet-50 (Pretrained Model)
+## Original notebook
 
-4. Spotify API
-
-5. KNN / Cosine Similarity for Recommendation
-
-Model Training:
-
-The model was trained for 20 epochs with the following results:
-
-a. Final Loss: 0.058
-
-b. Validation Accuracy: 78.60%
-
-Results:
-
-Example feature extraction output:
-
-1. Input Image: Glacier
-
-2. Predicted Label: Glacier
-
-Future Scope:
-
-1. Improve accuracy using more advanced deep learning architectures.
-
-2. Add support for more landscape categories.
-
-3. Integrate more music streaming services.
-
-Contribution:
-
-Feel free to contribute to this project by creating a pull request.
-
-Contact:
-
-For any queries, contact Aman Shaikh at LinkedIn.
+See `Song_recommender_InceptionV3.ipynb` and `SETUP.md` for the Colab-origin research workflow.
